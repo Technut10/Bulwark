@@ -22,6 +22,9 @@ public abstract class Ability : MonoBehaviour
 	public float CooldownPercent => 
 		BaseData.cooldown > 0f ? Mathf.Clamp01((CooldownRemaining / BaseData.cooldown)) : 0f;
 
+	protected virtual bool StartsCooldownOnActivate => true;
+	protected void StartCooldown() => CooldownRemaining = BaseData.cooldown;
+
 	/// <summary>
 	///  Raised every time the ability successfully fires.
 	/// </summary>
@@ -59,7 +62,10 @@ public abstract class Ability : MonoBehaviour
 			return false;
 
 		Activate();
-		CooldownRemaining = BaseData.cooldown;
+		if (StartsCooldownOnActivate)
+		{
+			StartCooldown();
+		}
 		Activated?.Invoke(this);
 		
 		return true;
