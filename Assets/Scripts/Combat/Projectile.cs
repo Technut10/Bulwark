@@ -14,6 +14,8 @@ public class Projectile : MonoBehaviour
 
     public GameObject Owner => owner;
 
+    public float Damage => damage;
+
     /// <summary>
     /// Called by whoever fires the projectile.
     /// </summary>
@@ -60,6 +62,15 @@ public class Projectile : MonoBehaviour
         {
             return;
         }
+
+        // The order matters here: we want to check for a shield first, then health, then destroy the projectile. Otherwise, the projectile would hit the health first and never reach the shield.
+        ShieldBarrier shield = other.GetComponentInParent<ShieldBarrier>();
+        if (shield != null)
+        {
+            shield.HandleProjectile(this);
+            return;
+        }
+               
         // TODO 5: If the thing we hit has Health, damage it.
         Health health = other.GetComponentInParent<Health>();
         if (health != null)
