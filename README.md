@@ -50,6 +50,11 @@ The whole kit is built around one shared mechanic, **Charge**, so the abilities 
 - **`Health`** and **`Charge`** are small, reusable components with events (`Damaged`, `Died`, `StacksChanged`), so other systems react to them without being tightly coupled (observer pattern).
 - **`Projectile`** tracks its owner, so it never hits the bot that fired it, and supports being reflected, which transfers ownership to the reflector.
 
+### Polarity Shield
+- **`PolarityShield`**: the ability. It raises the barrier on right-click and can't be activated while the barrier is already up. Its cooldown starts when the barrier drops, not when it's raised.
+- **`ShieldBarrier`**: the barrier itself. It tracks its own health and how long it's been up. During the 0.4-second reflect window, it sends projectiles back at the shooter's chest and makes Bulwark the new owner; after that, it blocks them and takes their damage. It fires a `Lowered` event when it times out or breaks, and the ability listens for that to start the cooldown (observer pattern).
+- Projectiles check for a shield before checking for health, so shots that hit the barrier never damage the player behind it.
+
 ### AI
 - **`ChaserBot`**: chases the player using a NavMeshAgent. It recalculates its path every 0.25 seconds instead of every frame, for better performance with many bots.
 - **`ShooterBot`**: an enum-based **state machine** with Chase, Attack, and Retreat states, chosen each frame based on distance to the player. Each frame it decides its state first, then acts on it.
@@ -108,6 +113,8 @@ Assets/
 - [x] **Week 2:** Ability system, Magnetic Gauntlet, Health, and Charge
 - [x] **Week 3:** Test arena, ChaserBot, ShooterBot, and projectiles
 - [ ] **Week 4:** Polarity Shield and Magnetic Tether
+  - [x] Polarity Shield
+  - [ ] Magnetic Tether
 - [ ] **Week 5:** Ultimate and perks
 - [ ] **Week 6:** Visual and audio polish, HUD, automated tests (Unity Test Framework), CI/CD with GitHub Actions and GameCI, and a playable WebGL build
 
